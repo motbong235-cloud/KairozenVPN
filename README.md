@@ -1,38 +1,50 @@
 # Kairozen VPN
 
-**Premium Android VPN client** for Cambodia — real Xray-core (VLESS/VMess), Jetpack Compose, Clean Architecture + MVVM, Cambodian SIM detection (Cellcard / Metfone / Smart), production-oriented VpnService.
+**Premium Android VPN client** for Cambodia — real Xray-core (VLESS/VMess), Jetpack Compose, Clean Architecture, Cambodian SIM detection (Cellcard / Metfone / Smart), production-oriented VpnService.
 
 > Not a UI mockup. Xray engine via [2dust/AndroidLibXrayLite](https://github.com/2dust/AndroidLibXrayLite). Download `libv2ray.aar` yourself. No fake connection state.
+
+## Package layout
+
+```
+com.kairozen.vpn/
+├── MainActivity.kt              # Bottom nav + VPN prepare flow
+├── KairozenApp.kt
+├── data/
+│   ├── local/ProfileStore.kt    # DataStore profiles
+│   └── parser/ShareLinkParser.kt
+├── domain/model/Models.kt       # VpnProfile, SimInfo, HomeUiState, states
+├── ui/
+│   ├── home/HomeScreen.kt
+│   ├── servers/ServersScreen.kt
+│   ├── configs/ConfigsScreen.kt
+│   ├── settings/SettingsScreen.kt
+│   └── theme/
+├── util/SimManager.kt           # Dual-SIM + carrier detect
+└── vpn/
+    ├── KairozenVpnService.kt    # Real VpnService + TUN
+    ├── XrayEngine.kt            # LibXrayEngine interface + stub
+    └── XrayCoreBridge.kt        # AAR integration notes
+```
 
 ## Quick start
 
 1. Download latest `libv2ray.aar` from https://github.com/2dust/AndroidLibXrayLite/releases
-2. Place it in `app/libs/libv2ray.aar`
+2. Place it at `app/libs/libv2ray.aar`
 3. Open in Android Studio → Sync → Run
 
-## Key integration (real)
+Without the AAR the app builds and runs, but Connect shows a clear error (never pretends to be connected).
 
-```kotlin
-// KairozenVpnService extends VpnService
-val pfd = Builder().setSession("Kairozen").addAddress("10.8.0.2", 32)
-    .addRoute("0.0.0.0", 0).addDnsServer("1.1.1.1").establish()
-val fd = pfd.fd
-Libv2ray.initCoreEnv(filesDir.absolutePath, "")
-val ctrl = Libv2ray.newCoreController(callback)
-ctrl.startLoop(xrayJson, fd)   // sets xray.tun.fd
+## Build APK (local)
+
+```bash
+./gradlew assembleDebug
+# APK: app/build/outputs/apk/debug/app-debug.apk
 ```
 
-See `app/src/main/java/com/kairozen/vpn/vpn/XrayCoreBridge.kt` and `KairozenVpnService.kt`.
+## Build APK (GitHub Actions)
 
-## Features
-
-- Real Xray-core (VLESS / VMess + TUN)
-- Foreground VpnService + notification
-- Dual-SIM Cambodian carrier detection
-- Premium dark navy theme (Material 3)
-- Hilt + Clean Architecture + Compose Navigation
-- Encrypted storage ready
-- minSdk 26, targetSdk 35
+Push to `main` or run workflow **Android CI** → download artifact **KairozenVPN-debug**.
 
 ## License
 
